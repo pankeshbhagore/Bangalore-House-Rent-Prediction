@@ -1,0 +1,68 @@
+<!-- <html>
+  <head> 
+  <body>
+    <h1 id="locations"></h1>
+    <form>
+      <input
+        type="text"
+        id="total_sqft"
+        placeholder="enter the total square feet "
+      />
+      <input type="text" id="balcony" placeholder="enter the balcony " />
+      <input type="text" id="bath" placeholder="enter the bathroom " />
+    </form>
+    <select name="" id="societiesdrop"></select>
+    <button id="predictionbtn">predictionbtn</button>
+    <script>
+      document
+        .getElementById("predictionbtn")
+        .addEventListener("click", function () {
+          const total_sqft = document.getElementById("total_sqft").value;
+          const bath = document.getElementById("bath").value;
+          const balcony = document.getElementById("balcony").value;
+          const location = localStorage.getItem("location");
+          const society = document.getElementById("societiesdrop").value;
+
+
+        //   alert(`${total_sqft},${bath},${balcony},${location},${society}`);
+
+        fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              total_sqft: total_sqft,
+              bath: bath,
+              balcony: balcony,
+              location_Enc: location,
+              society_Enc: society,
+            }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              alert(`predicted price in lakhs : ${data.predicted_price_lakhs}`);
+            
+            })
+            .catch((error) => console.error(error));
+
+        });
+      document.addEventListener("DOMContentLoaded", function () {
+        const location = localStorage.getItem("location");
+        fetch(`http://127.0.0.1:8000/societies/${location}`)
+          .then((res) => res.json())
+          .then((data) => {
+            const societiesdrop = document.getElementById("societiesdrop");
+            data["societies"].forEach((element) => {
+              const x = document.createElement("option");
+              x.textContent = element;
+              x.value = element;
+              societiesdrop.appendChild(x);
+            });
+          });
+      });
+    </script>
+    </head>
+  </body>
+</html> -->
+
