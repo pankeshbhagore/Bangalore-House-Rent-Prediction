@@ -12,8 +12,13 @@ from sklearn.metrics import mean_absolute_error,mean_squared_error,r2_score
 import pickle
 
 
+import os
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+csv_path = os.path.join(BASE_DIR, "data", "Bangalore house data.csv")
+
 # load datasets 
-df = pd.read_csv(r"C:\Users\panke\House Prediction\Bangalore  house data.csv")
+df = pd.read_csv(csv_path)
 
 
 # cleaning of string cols 
@@ -100,25 +105,27 @@ lr.fit(x_train,y_train)
 
 
 import pickle
+
+models_dir = os.path.join(BASE_DIR, "models")
+
 # save the model 
-pickle.dump(lr,open('model.pkl','wb'))
+pickle.dump(lr,open(os.path.join(models_dir, 'model.pkl'),'wb'))
 
 # save scaler 
-pickle.dump(Scaler,open('scaler.pkl','wb'))
+pickle.dump(Scaler,open(os.path.join(models_dir, 'scaler.pkl'),'wb'))
 
 # save feacutes name 
-pickle.dump(x.columns.tolist(),open("features.pkl","wb"))
+pickle.dump(x.columns.tolist(),open(os.path.join(models_dir, "features.pkl"),"wb"))
 
 # save target encoding maps 
 pickle.dump(
     target_map["location"].to_dict(),
-    open("location_map.pkl",'wb')
+    open(os.path.join(models_dir, "location_map.pkl"),'wb')
 )
 
-# 
 pickle.dump(
     target_map["society"].to_dict(),
-    open("society_map.pkl",'wb')
+    open(os.path.join(models_dir, "society_map.pkl"),'wb')
 )
 
 

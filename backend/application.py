@@ -78,10 +78,14 @@
 
 
 # import all required library 
+import os
+import sys
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(BASE_DIR)
+
 from fastapi import FastAPI
-from classFile import PreditionInput
+from backend.classFile import PreditionInput
 from fastapi.middleware.cors import CORSMiddleware
-from models import df
 import pandas 
 import pickle
 app  = FastAPI()
@@ -93,23 +97,30 @@ app.add_middleware(
     allow_headers= ["*"] 
 )
 
+csv_path = os.path.join(BASE_DIR, "data", "Bangalore house data.csv")
+df_raw = pandas.read_csv(csv_path)
+
 @app.get("/")
 def get_Details():
+    locs = df_raw['location'].str.replace(r"[^\w\s]","",regex=True).str.strip().dropna().unique().tolist()
     return {
-        "location":sorted(df['location'].unique().tolist())
+        "location": sorted(locs)
     }
 
 
-@app.get("/societies/{location}")
-def get_societies(location:str):
+@app.get("/societies/{location_name}")
+def get_societies(location_name:str):
+    # Filter directly from raw csv (with basic string cleaning) to get societies for this specific location
+    cleaned_locs = df_raw["location"].str.replace(r"[^\w\s]","",regex=True).str.strip()
     societies = (
-        df[df["location"] == location]["society"]
+        df_raw[cleaned_locs == location_name]["society"]
+        .str.replace(r"[^\w\s]","",regex=True).str.strip()
         .dropna()
         .unique()
         .tolist()
     )
     return {
-        "societies" : societies
+        "societies" : sorted(societies)
     }
 
 
@@ -117,15 +128,11 @@ def get_societies(location:str):
 
 
 
-model = pickle.load(open(r"model.pkl","rb"))
-
-scaler = pickle.load(open(r"scaler.pkl","rb"))
-
-society_map = pickle.load(open(r"society_map.pkl","rb"))
-
-feature_columns =  pickle.load(open(r"features.pkl","rb"))
-
-location = pickle.load(open("location_map.pkl","rb"))
+model = pickle.load(open(os.path.join(BASE_DIR, "models", "model.pkl"),"rb"))
+scaler = pickle.load(open(os.path.join(BASE_DIR, "models", "scaler.pkl"),"rb"))
+society_map = pickle.load(open(os.path.join(BASE_DIR, "models", "society_map.pkl"),"rb"))
+feature_columns =  pickle.load(open(os.path.join(BASE_DIR, "models", "features.pkl"),"rb"))
+location = pickle.load(open(os.path.join(BASE_DIR, "models", "location_map.pkl"),"rb"))
 
 
 @app.post("/input")
